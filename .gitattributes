@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.bin binary
+*.glb binary
+*.webp binary
+*.jpg binary
+*.woff2 binary

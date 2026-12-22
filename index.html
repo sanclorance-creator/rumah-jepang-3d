@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rumah Jepang</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Jelajahi rumah Jepang 3D: masuk ke setiap ruangan, geser pintunya, ganti siang ke malam.">
+<meta property="og:title" content="Rumah Jepang 3D">
+<meta property="og:description" content="Jelajahi rumah Jepang 3D: masuk ke setiap ruangan, geser pintunya, ganti siang ke malam.">
+<meta property="og:image" content="https://sanclorance-creator.github.io/rumah-jepang-3d/foto/taman-siang.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2322304b'/%3E%3Cpath d='M4 15 16 7l12 8M8 14v11h16V14M16 14v11' fill='none' stroke='%23f4efe3' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Mincho;src:url(huruf/mincho-latin-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Mincho;src:url(huruf/mincho-latin-700.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:MinchoJP;src:url(huruf/mincho-jp-500.woff2);font-display:swap}
+@font-face{font-family:Gothic;src:url(huruf/gothic-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Gothic;src:url(huruf/gothic-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Gothic;src:url(huruf/gothic-700.woff2);font-weight:700;font-display:swap}
+:root{color-scheme:dark;--nila:#22304b;--nila2:#172238;--washi:#f4efe3;--redup:#c3c7cf;--merah:#b23a28;--kayu:#4a3325;--a:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--nila2);color:var(--washi);font:400 16px/1.55 Gothic,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--washi);outline-offset:3px}
+#kanvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;opacity:0;transition:opacity 1.4s}
+.siap #kanvas{opacity:1}
+.mulai-saja,.mulai .hilang{visibility:hidden}.mulai .mulai-saja{visibility:visible}
+/* denah */
+svg .r rect{fill:#fff0;transition:fill .2s}
+svg .dd{fill:none;stroke:var(--washi);stroke-width:.17;stroke-linecap:square}
+svg .tt{fill:none;stroke:var(--washi);stroke-width:.035;opacity:.5}
+svg .bk{stroke:var(--nila);stroke-width:.24;fill:none}
+svg .aku{fill:var(--merah);stroke:var(--washi);stroke-width:.09;display:none}
+.mulai svg .aku{display:inline}
+svg .sini rect{fill:#f4efe33a}
+/* pembuka */
+#pembuka{position:fixed;inset:0;display:grid;align-content:end;padding:clamp(20px,5vw,64px);padding-bottom:calc(clamp(24px,5vw,56px) + var(--b));transition:opacity .7s,visibility .7s;background:linear-gradient(75deg,#172238f2 0%,#172238c9 34%,#17223800 68%)}
+.mulai #pembuka{opacity:0;visibility:hidden}
+#pembuka h1{font:700 clamp(46px,8.2vw,104px)/.98 Mincho,serif;letter-spacing:-.02em;margin-bottom:.22em}
+#pembuka p{max-width:46ch;color:var(--washi)}
+#cara{display:flex;flex-wrap:wrap;gap:4px 26px;margin:18px 0 26px;padding:0;list-style:none;color:var(--redup);max-width:640px}
+#cara b{color:var(--washi);font-weight:500}
+.baris{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}
+#masuk{background:var(--merah);color:#fff;font-weight:700;font-size:18px;padding:14px 30px;border-radius:3px;transition:background .2s,opacity .3s}
+#masuk:hover{background:#c6452f}#masuk:disabled{opacity:.0;pointer-events:none}
+.baris label{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+input[type=checkbox]{appearance:none;width:22px;height:22px;border:2px solid var(--washi);border-radius:3px;display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--washi)}input[type=checkbox]:checked::after{content:"";width:11px;height:6px;border:solid var(--nila);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+#muat{position:fixed;inset:0;background:var(--nila);display:grid;place-content:center;justify-items:center;gap:26px;transition:opacity .9s,visibility .9s;z-index:5}
+.siap #muat{opacity:0;visibility:hidden}
+#muat-denah svg{width:min(620px,82vw);display:block}#muat .tt,#muat .bk{opacity:0}
+#muat .jalur{width:min(300px,60vw);height:2px;background:#f4efe333}#bilah{height:100%;background:var(--washi);transform-origin:0 0;transform:scaleX(0)}
+#status{max-width:44ch;text-align:center;padding:0 20px}
+.gagal #muat .jalur,.gagal #persen{display:none}
+/* noren */
+#noren{position:fixed;top:0;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:calc(9px + var(--a)) 8px 0;transition:transform .5s}
+#noren::before{content:"";position:absolute;left:-14px;right:-14px;top:calc(3px + var(--a));height:9px;border-radius:5px;background:linear-gradient(#6b4c37,#2c1d14);box-shadow:0 2px 6px #0007;z-index:1}
+body:not(.mulai) #noren{transform:translate(-50%,-110%)}
+#noren button{width:74px;height:68px;padding:14px 2px 0;background:repeating-linear-gradient(90deg,#ffffff0a 0 1px,#fff0 1px 3px),linear-gradient(#0005,#0000 26px),var(--nila);display:grid;justify-items:center;align-content:start;gap:3px;font-size:14px;font-weight:500;line-height:1.1;transform-origin:50% 0;transition:height .28s cubic-bezier(.3,1.5,.5,1),background-color .2s,color .2s;box-shadow:0 7px 14px -6px #0008}
+#noren button:first-child{border-radius:0 0 0 3px}#noren button:last-child{border-radius:0 0 3px 0}
+#noren button:hover{height:74px;background-color:#2c3d5f}
+#noren button.on{height:80px;background:repeating-linear-gradient(90deg,#0000000a 0 1px,#0000 1px 3px),linear-gradient(#0004,#0000 26px),var(--washi);color:var(--nila)}
+#noren svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* tempat */
+#tempat{position:fixed;left:calc(18px + var(--l));bottom:calc(18px + var(--b));width:252px;background:#22304be0;border-radius:3px}
+#judul{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 14px 0}
+#nama{font:500 21px/1.2 Mincho,serif}#jp{font:500 16px/1.2 MinchoJP,"Hiragino Mincho ProN","Yu Mincho",serif;color:var(--redup);white-space:nowrap}
+#mini{display:block;padding:8px 14px 12px;width:100%;border-radius:3px}#mini svg{display:block;width:100%}#mini:hover{background:#ffffff12}
+.orbit #tempat{opacity:0;visibility:hidden}
+#mutu{position:fixed;right:calc(18px + var(--r));bottom:calc(16px + var(--b));min-height:44px;padding:0 14px;font-size:14px;background:#22304be0;border-radius:3px}#mutu:hover{background:#2c3d5f}
+#petunjuk,#ket{position:fixed;left:50%;bottom:calc(30px + var(--b));transform:translate(-50%,8px);background:#172238e0;padding:9px 18px;border-radius:3px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;text-align:center;max-width:min(560px,86vw)}
+#petunjuk.ada,#ket.ada{opacity:1;transform:translate(-50%,0)}#ket b{display:block;font:500 21px/1.3 Mincho,serif}
+#titik{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0006;opacity:0;pointer-events:none}.kunci #titik{opacity:.9}
+#denah{position:fixed;inset:0;display:grid;place-content:center;background:#0f1728b8;padding:calc(96px + var(--a)) 16px 24px}#denah[hidden]{display:none}
+#denah>div{background:var(--nila);padding:clamp(14px,2.4vw,30px);border-radius:3px;width:min(1040px,94vw);max-height:calc(100dvh - 130px);overflow:auto}
+#denah header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px}#denah h2{font:500 26px/1.2 Mincho,serif}
+#denah svg{display:block;width:100%;max-height:calc(100dvh - 250px)}#denah .gulung{overflow-x:auto}
+#denah .r{cursor:pointer}#denah .r:hover rect,#denah .r:focus-visible rect{fill:#f4efe366}#denah .r:focus-visible{outline:0}
+#denah text{font:500 .46px Gothic,sans-serif;fill:var(--washi);text-anchor:middle;pointer-events:none}#denah text.kc{font-size:.40px}
+#denah .r[data-id=taman] rect{fill:#5f7a3c66}#denah .r[data-id=taman]:hover rect{fill:#7d9b52aa}#denah .r[data-id=engawa] rect{fill:#8d623f66}#denah .r[data-id=dalam] rect{fill:#5f7a3c44}
+#denah-tutup{min-height:44px;padding:0 14px;border:1px solid #f4efe366;border-radius:3px}
+#label{position:fixed;inset:0;pointer-events:none}#label button{position:absolute;left:0;top:0;pointer-events:auto;background:#22304be6;padding:6px 12px;border-radius:3px;font-size:14px;font-weight:500;white-space:nowrap}#label button:hover{background:var(--washi);color:var(--nila)}
+#tirai{position:fixed;inset:0;background:var(--nila2);opacity:0;pointer-events:none;transition:opacity .25s}#tirai.tutup{opacity:1}
+#joy{position:fixed;right:calc(22px + var(--r));bottom:calc(72px + var(--b));width:124px;height:124px;border-radius:50%;border:2px solid #f4efe3b0;background:#17223855;touch-action:none;display:none}#joy-b{position:absolute;inset:32px;border-radius:50%;background:#f4efe3d9}
+@media(pointer:coarse){.mulai #joy{display:block}.orbit #joy{display:none!important}#tempat{width:190px}#nama{font-size:17px}.mouse{display:none}}
+@media(pointer:fine){.sentuh{display:none}}
+@media(max-width:560px){#noren button{width:56px;height:62px;font-size:13px}#noren button:hover{height:62px}#noren button.on{height:72px}#tempat{width:172px}#nama{font-size:16px}#jp{font-size:14px}#mini{padding:6px 10px 10px}#judul{padding:9px 10px 0}#denah svg{min-width:640px;max-height:none}#pembuka{background:linear-gradient(0deg,#172238f5 0%,#172238d0 52%,#17223800 88%)}}
+@media(max-height:520px){#mini{display:none}#noren button{height:56px;padding-top:12px}#cara{margin:8px 0 14px}#pembuka h1{font-size:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="kanvas" tabindex="-1" aria-label="Pemandangan 3D rumah Jepang"></canvas>
+<div id="muat"><div id="muat-denah" aria-hidden="true"></div><div class="jalur" role="progressbar" aria-label="Memuat rumah" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bilah"></div></div><p id="status">Memuat rumah <span id="persen">0%</span></p></div>
+<section id="pembuka">
+  <h1>Rumah Jepang</h1>
+  <p>Masuk lewat gerbang, lepas sandal di genkan, lalu jelajahi semua ruangannya. Pintu bergeser sendiri saat kamu lewat.</p>
+  <ul id="cara"><li class="mouse"><b>WASD</b> jalan</li><li class="mouse"><b>Shift</b> lari</li><li class="mouse"><b>Mouse</b> melihat</li><li class="mouse"><b>Klik atau E</b> buka tutup pintu</li><li class="mouse"><b>Esc</b> lepas mouse</li><li class="sentuh"><b>Seret layar</b> melihat</li><li class="sentuh"><b>Lingkaran kanan</b> jalan</li><li class="sentuh"><b>Ketuk lantai</b> pergi ke sana</li><li class="sentuh"><b>Ketuk pintu</b> buka tutup</li></ul>
+  <div class="baris"><button id="masuk" disabled>Masuk</button><label><input type="checkbox" id="suara-awal" checked>Dengan suara taman</label></div>
+</section>
+<nav id="noren" aria-label="Menu">
+  <button id="n-denah" aria-pressed="false" title="Denah (M)"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 12h8M11 4v11M11 20v-2M15 12h6"/></svg><span>Denah</span></button>
+  <button id="n-tur" aria-pressed="false" title="Tur otomatis (T)"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.5 18H16a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg><span>Tur</span></button>
+  <button id="n-luar" aria-pressed="false" title="Lihat dari luar (O)"><svg viewBox="0 0 24 24"><path d="M2 12 12 5l10 7M5 11v8h14v-8M10 19v-5h4v5"/></svg><span>Luar</span></button>
+  <button id="n-atap" aria-pressed="false" title="Angkat atap (R)"><svg viewBox="0 0 24 24"><path d="M3 8 12 2l9 6M5 13v8h14v-8M12 13v8M5 17h7"/></svg><span>Atap</span></button>
+  <button id="n-malam" aria-pressed="false" title="Siang / malam (N)"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><span>Malam</span></button>
+  <button id="n-suara" aria-pressed="false" title="Suara"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Suara</span></button>
+</nav>
+<div id="tempat" class="mulai-saja"><div id="judul"><div id="nama" aria-live="polite">Taman</div><div id="jp" lang="ja">庭</div></div><button id="mini" aria-label="Buka denah"></button></div>
+<button id="mutu" class="mulai-saja" title="Ganti mutu gambar">Gambar</button>
+<div id="petunjuk"></div><div id="ket" aria-live="polite"></div><div id="titik"></div><div id="label" hidden></div>
+<div id="joy" aria-hidden="true"><div id="joy-b"></div></div>
+<div id="denah" hidden><div><header><h2>Pilih ruangan</h2><button id="denah-tutup">Tutup</button></header><div class="gulung" id="denah-isi"></div></div></div>
+<div id="tirai"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
