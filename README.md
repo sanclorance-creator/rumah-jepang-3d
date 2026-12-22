@@ -13,9 +13,9 @@ Rumah Jepang satu lantai lengkap dengan taman rumput, kolam koi, dan semua ruang
 
 ## Cara membuka
 
-**Lewat GitHub Pages.** Buka **Settings → Pages**, pilih **Deploy from a branch**, lalu **main** dan **/ (root)**. Beberapa menit kemudian rumahnya ada di `https://sanclorance-creator.github.io/rumah-jepang-3d/`.
+**Di browser.** Buka <https://sanclorance-creator.github.io/rumah-jepang-3d/> dari laptop atau HP.
 
-**Di laptop.** Unduh repo ini, buka terminal di foldernya, jalankan `python -m http.server 8000`, lalu buka `http://localhost:8000`. Klik dua kali `index.html` tidak akan jalan karena browser memblokir modul JavaScript dari `file://`.
+**Tanpa internet, di laptop.** Unduh repo ini, buka terminal di foldernya, jalankan `python -m http.server 8000`, lalu buka `http://localhost:8000`. Klik dua kali `index.html` tidak akan jalan karena browser memblokir modul JavaScript dari `file://`.
 
 Unduhan pertama sekitar 25 MB.
 
